@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student Login</title>
+
+    <link rel="stylesheet" href="/css/login-style.css" />
+  </head>
+  <body>
+    <h2>Student Login</h2>
+    <form action="/student/login" method="POST" class="login-form">
+      <label for="usn">USN:</label>
+      <input type="text" id="usn" name="usn" required />
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit">Login</button>
+    </form>
+  </body>
+</html>

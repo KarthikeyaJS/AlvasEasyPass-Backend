@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Warden Dashboard</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+      h2 {
+        color: #333;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        background-color: #f2f2f2;
+      }
+      section {
+        margin-top: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Welcome, <%= warden.name %></h2>
+    <p><strong>Phone:</strong> <%= warden.phone %></p>
+    <p><strong>Role:</strong> <%= warden.role %></p>
+    <h3>Assigned Divisions:</h3>
+
+    <a href="/warden/<%= warden._id %>/pass-history"> <button>View Pass History</button> </a>   
+
+    <ul>
+      <% if (warden.assignedDivisions &&
+      Array.isArray(warden.assignedDivisions)){ %> <%
+      warden.assignedDivisions.forEach(function(div) { %>
+      <li><%= div.name %></li>
+      <% }) %> <% } else { %>
+      <li>No assignedDivisions assigned.</li>
+      <% } %>
+    </ul>
+    <section>
+      <h3>Pending Pass Requests</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Pass Type</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (warden.currentPassRequestPending &&
+          Array.isArray(warden.currentPassRequestPending)){ %> <%
+          warden.currentPassRequestPending.forEach(function(pass) { %>
+          <tr>
+            <td><%= pass.student?.name || 'N/A' %></td>
+            <td><%= pass.passType?.name || 'N/A' %></td>
+            <td><%= new Date(pass.startTime).toLocaleString() %></td>
+            <td><%= new Date(pass.endTime).toLocaleString() %></td>
+            <td><%= pass.status %></td>
+            <td>
+              <form
+                method="POST"
+                action="/pass/approve?wardenId=<%= warden._id %>&passId=<%= pass._id %>"
+              >
+                <button type="submit">Approve</button>
+              </form>
+              <button
+                type="button"
+                onclick="openRejectModal('<%= pass._id %>')"
+              >
+                Reject
+              </button>
+            </td>
+          </tr>
+          <% }) %> <% } else { %>
+          <li>No currentPassRequestPending assigned.</li>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h3>Approved Pass Requests</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Pass Type</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (warden.currentPassRequestApproved &&
+          Array.isArray(warden.currentPassRequestApproved)){ %> <%
+          warden.currentPassRequestApproved.forEach(function(pass) { %>
+          <tr>
+            <td><%= pass.student?.name || 'N/A' %></td>
+            <td><%= pass.passType?.name || 'N/A' %></td>
+            <td><%= new Date(pass.startTime).toLocaleString() %></td>
+            <td><%= new Date(pass.endTime).toLocaleString() %></td>
+            <td><%= pass.status %></td>
+          </tr>
+          <% }) %> <% } else { %>
+          <li>No currentPassRequestApproved assigned.</li>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h3>Ongoing Passes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Pass Type</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (warden.currentPassOngoing &&
+          Array.isArray(warden.currentPassOngoing)){ %> <%
+          warden.currentPassOngoing.forEach(function(pass) { %>
+          <tr>
+            <td><%= pass.student?.name || 'N/A' %></td>
+            <td><%= pass.passType?.name || 'N/A' %></td>
+            <td><%= new Date(pass.startTime).toLocaleString() %></td>
+            <td><%= new Date(pass.endTime).toLocaleString() %></td>
+            <td><%= pass.status %></td>
+            <td>
+              <% if (pass.status === 'outLab' || pass.status === 'ongoing' ||pass.status === 'approved' ) { %>
+              <form method="POST" action="/pass/mark-returned">
+                <input type="hidden" name="passId" value="<%= pass._id %>" />
+                <input
+                  type="hidden"
+                  name="wardenId"
+                  value="<%= warden._id %>"
+                />
+                <input
+                  type="hidden"
+                  name="studentId"
+                  value="<%= pass.student?._id %>"
+                />
+                <button type="submit">Mark Returned</button>
+              </form>
+              <% } else { %> — <% } %>
+            </td>
+          </tr>
+          <% }) %> <% } else { %>
+          <li>No currentPassRequestApproved assigned.</li>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+
+    <div id="rejectModal" class="modal" style="display: none">
+      <form method="POST" action="/pass/reject" id="rejectForm">
+        <input type="hidden" name="wardenId" value="<%= warden._id %>" />
+        <input type="hidden" name="passId" id="modalPassId" />
+        <label for="reason">Reject reason (optional):</label>
+        <textarea name="reason"></textarea><br />
+        <button type="submit">Submit Rejection</button>
+        <button type="button" onclick="closeRejectModal()">Cancel</button>
+      </form>
+    </div>
+    <script>
+      function openRejectModal(passId) {
+        document.getElementById("modalPassId").value = passId;
+        document.getElementById("rejectModal").style.display = "block";
+      }
+      function closeRejectModal() {
+        document.getElementById("rejectModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

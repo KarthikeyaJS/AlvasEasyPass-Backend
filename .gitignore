@@ -1,0 +1,15 @@
+    # Ignore compiled output
+    *.class
+    *.jar
+    *.war
+
+    # Ignore dependency directories
+    node_modules/
+    vendor/
+
+    # Ignore environment variables
+    .env
+
+    # Ignore IDE and OS specific files
+    .DS_Store
+    .vscode/

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>View Hostel Block</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <div class="container py-5">
+      <h2 class="mb-4">Hostel Block: <%= block.hostelBlockName %></h2>
+      <h4>Add Division</h4>
+      <form action="/division/register" method="POST" class="row g-3 mb-5">
+        <input type="hidden" name="hostelBlock" value="<%= block._id %>" />
+        <div class="col-md-6">
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            placeholder="Division Name"
+            required
+          />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-success">Add Division</button>
+        </div>
+      </form>
+
+      <h4 class="mb-3">Divisions in This Block</h4>
+      <% block.divisions.forEach(div => { %>
+      <div class="card mb-4">
+        <div
+          class="card-header bg-secondary text-white d-flex justify-content-between align-items-center"
+        >
+          <span><%= div.name %></span>
+        </div>
+        <div class="card-body">
+          <h6>Add Warden</h6>
+          <form
+            action="/admin/divisions/<%= div._id %>/add-warden"
+            method="POST"
+            class="row g-3 mb-3"
+          >
+            <div class="col-md-6">
+              <select name="wardenId" class="form-select" required>
+                <option value="">Select Warden</option>
+                <% allWardens.forEach(warden => { %>
+                <option value="<%= warden._id %>">
+                  <%= warden.name %> (<%= warden.phone %>)
+                </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-outline-primary">Add Warden</button>
+            </div>
+          </form>
+
+          <h6>Add Student</h6>
+          <form
+            action="/admin/divisions/<%= div._id %>/add-student"
+            method="POST"
+            class="row g-3 mb-3"
+          >
+            <div class="col-md-6">
+              <select name="studentId" class="form-select" required>
+                <option value="">Select Student</option>
+                <% allStudents.forEach(student => { %>
+                <option value="<%= student._id %>">
+                  <%= student.name %> (<%= student.usn %>)
+                </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-outline-success">Add Student</button>
+            </div>
+          </form>
+
+          <h6>Assigned Wardens:</h6>
+          <ul>
+            <% div.wardens.forEach(w => { %>
+            <li><%= w.name %> (<%= w.phone %>)</li>
+            <% }) %>
+          </ul>
+
+          <h6>Assigned Students:</h6>
+          <ul>
+            <% div.students.forEach(s => { %>
+            <li><%= s.name %> (<%= s.usn %>)</li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+      <% }) %>
+
+      <a href="/admin/dashboard" class="btn btn-secondary"
+        >← Back to Dashboard</a
+      >
+    </div>
+  </body>
+</html>

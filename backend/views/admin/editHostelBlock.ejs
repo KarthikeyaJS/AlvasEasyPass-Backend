@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Hostel Block</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <div class="container py-5">
+      <h2 class="mb-4">Edit Hostel Block</h2>
+      <form
+        action="/hostel-blocks/<%= block._id %>?_method=PUT"
+        method="POST"
+        class="w-50"
+      >
+        <div class="mb-3">
+          <label for="hostelBlockName" class="form-label">Block Name</label>
+          <input
+            type="text"
+            name="hostelBlockName"
+            class="form-control"
+            id="hostelBlockName"
+            value="<%= block.hostelBlockName %>"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Block</button>
+        <a href="/admin/dashboard" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </body>
+</html>

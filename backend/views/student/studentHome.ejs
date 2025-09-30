@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student Home</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f2f2f2;
+      }
+      .card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .label {
+        font-weight: bold;
+      }
+      .button {
+        display: block;
+        margin: 15px auto;
+        padding: 10px 20px;
+        border: none;
+        background: #007bff;
+        color: white;
+        font-size: 16px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+      .modal-content {
+        background: #fff;
+        padding: 20px;
+        margin: 10% auto;
+        max-width: 400px;
+        border-radius: 10px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      select,
+      input[type="datetime-local"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Welcome, <%= student.name %>!</h2>
+      <div class="field">
+        <span class="label">USN:</span> <%= student.usn %>
+      </div>
+      <div class="field">
+        <span class="label">Phone:</span> <%= student.phone %>
+      </div>
+      <div class="field">
+        <span class="label">Room No:</span> <%= student.roomNo %>
+      </div>
+      <div class="field">
+        <span class="label">Block No:</span> <%= student.blockNo %>
+      </div>
+      <div class="field">
+        <span class="label">Division:</span> <%= student.division %>
+      </div>
+      <div class="field">
+        <span class="label">Year:</span> <%= student.year %>
+      </div>
+      <div class="field">
+        <span class="label">Role:</span> <%= student.role %>
+      </div>
+      <div class="field">
+        <span class="label">Created At:</span> <%= new
+        Date(student.createdAt).toLocaleString() %>
+      </div>
+      <button class="button" onclick="openModal()">Request Pass</button>
+      <a href="/student/<%= student._id %>/pass-history"> <button>View In-Out History</button> </a>
+    </div>
+    <!-- Modal -->
+    <div class="modal" id="passModal">
+      <div class="modal-content">
+        <h3>Request a Pass</h3>
+        <form action="/pass/student/<%= student._id %>/request" method="POST">
+          <input type="hidden" name="studentId" value="<%= student._id %>" />
+          <div class="form-group">
+            <label for="passType">Pass Type</label>
+            <select id="passType" name="passType" required>
+              <% passTypes.forEach(function(type) { %>
+              <option value="<%= type._id %>">
+                <%= type.name.charAt(0).toUpperCase() + type.name.slice(1) %>
+              </option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="startTime">Start Time</label>
+            <input
+              type="datetime-local"
+              id="startTime"
+              name="startTime"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="endTime">End Time</label>
+            <input type="datetime-local" id="endTime" name="endTime" required />
+          </div>
+          <button class="button" type="submit">Submit Request</button>
+          <button
+            class="button"
+            type="button"
+            style="background: #dc3545"
+            onclick="closeModal()"
+          >
+            Cancel
+          </button>
+        </form>
+      </div>
+    </div>
+    <script>
+      function openModal() {
+        document.getElementById("passModal").style.display = "block";
+      }
+      function closeModal() {
+        document.getElementById("passModal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>
